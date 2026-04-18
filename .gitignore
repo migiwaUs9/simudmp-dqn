@@ -1,0 +1,18 @@
+# Dependencies
+node_modules/
+dist/
+
+# Logs and test results
+*.log
+*.txt
+!data/test-decks/*.txt
+!README.md
+!docs/*.md
+
+# TFJS Models (オプション: 学習済みモデルをアップしたくない場合はコメントアウトを外します)
+# models/
+
+# IDE/OS files
+.vscode/
+.claude/
+.DS_Store
