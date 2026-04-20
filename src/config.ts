@@ -4,7 +4,7 @@
 export const RLConfig = {
   // === 学習ループの設定 ===
   train: {
-    episodes: 5000, // デフォルト1000から5000に増加
+    episodes: 10000, // デフォルト1000
   },
 
   // === DQNエージェント・ニューラルネットワークの設定 ===
@@ -21,12 +21,13 @@ export const RLConfig = {
 
   // === 報酬関数（アメとムチ）の設定 ===
   rewards: {
-    emrakulSummon: 100,      // エムラクール召喚ボーナス
-    gailVesperSummon: 15,    // ゲイルヴェスパーが場にいるボーナス
-    p12kInBz: 2,             // 盤面のP12000以上1体ごとにもらえるボーナス
-    manaCharge: 1,           // マナ1枚ごとにもらえるボーナス
-    turnPenalty: 20,         // 【重要】1ターン経過ごとのペナルティ（元10→20に変更。スピード重視化！）
-    failurePenalty: 100,     // 15ターン経過でエムラクール0だった時のペナルティ
+    emrakulSummonFirst: 100,    // 1体目のエムラクール召喚ボーナス
+    emrakulSummonSecond: 50,    // 2体目以降のエムラクール召喚ボーナス（1体目の半分）
+    gailVesperSummon: 0,     // 中間報酬（不要。AIを怠けさせる原因になるため0）
+    p12kInBz: 0,             // 同上
+    manaCharge: 0,           // 同上
+    turnPenalty: 10,         // 毎ターン10点引かれる（早くコンボを決めないと損をする）
+    failurePenalty: 500,     // 15ターン経過でエムラクール0だった時の特大ペナルティ
     maxTurns: 15,            // ゲームの最大ターン数
   }
 };

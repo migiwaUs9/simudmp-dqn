@@ -7,7 +7,7 @@ import { RLConfig } from './config';
 
 initializeCards();
 
-async function main() {
+export async function trainMain(episodesOverride?: number) {
   const deckText = fs.readFileSync('data/test-decks/gail-vesper.txt', 'utf-8');
   const deckIds = deckListToCardIds(parseDeckList(deckText));
 
@@ -15,7 +15,7 @@ async function main() {
   const stateSize = 51; // env-state.ts
   const agent = new DQNAgent(stateSize);
 
-  const episodes = RLConfig.train.episodes;
+  const episodes = episodesOverride || RLConfig.train.episodes;
   let totalDnnLoss = 0;
   let trainSteps = 0;
 
@@ -72,6 +72,8 @@ async function main() {
   console.log('\n=== 学習完了＆モデル保存完了 ===\n');
 }
 
-main().catch(err => {
-  console.error('Fatal Error:', err);
-});
+if (require.main === module) {
+  trainMain().catch(err => {
+    console.error('Fatal Error:', err);
+  });
+}

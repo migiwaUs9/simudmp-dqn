@@ -206,7 +206,11 @@ export class SolitaireRLEnv {
 
           if (chosenDef.id === 'emrakul') {
             totalEmrakulCount++;
-            this.lastReward += RLConfig.rewards.emrakulSummon; // エムラクール召喚報酬
+            if (totalEmrakulCount === 1) {
+              this.lastReward += RLConfig.rewards.emrakulSummonFirst;
+            } else {
+              this.lastReward += RLConfig.rewards.emrakulSummonSecond;
+            }
           }
 
           resolveOnPlayEffects(chosenDef, creature.instanceId, 0, state, ai, logger);
@@ -217,13 +221,11 @@ export class SolitaireRLEnv {
         playCount++;
       }
 
-      // --- 中間報酬計算 (ターン終了時) ---
-      const p12k = countP12kInBZ(player);
-      const gail = player.battleZone.some(c => c.definitionId === 'gail_vesper');
-      this.lastReward += p12k * RLConfig.rewards.p12kInBz;
-      this.lastReward += player.manaZone.length * RLConfig.rewards.manaCharge;
-      if (gail) this.lastReward += RLConfig.rewards.gailVesperSummon;
+      // --- 毎ターン終了時の処理 ---
       this.emrakulCount = totalEmrakulCount;
+
+      // ターンが経過したことによるペナルティを「毎ターン」引く（これでAIは急ぐようになる）
+      this.lastReward -= RLConfig.rewards.turnPenalty;
 
       const pendingExtra = state.extraTurnPending;
       state.extraTurnPending = false;
@@ -241,10 +243,9 @@ export class SolitaireRLEnv {
       if (totalEmrakulCount >= 1 && state.isExtraTurn === false) break;
     }
 
-    // ゲーム終了時ペナルティ
+    // ゲーム完全終了時のペナルティ
     if (totalEmrakulCount === 0) {
       this.lastReward -= RLConfig.rewards.failurePenalty; // 失敗ペナルティ
     }
-    this.lastReward -= (state.turn * RLConfig.rewards.turnPenalty); // ターン経過ペナルティ
   }
 }

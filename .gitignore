@@ -7,7 +7,10 @@ dist/
 *.txt
 !data/test-decks/*.txt
 !README.md
-!docs/*.md
+
+# Private learning documents (自分用の学習資料はGitから除外)
+docs/gail_vesper_ai_explanation.md
+docs/expert_drl_architecture.md
 
 # TFJS Models (オプション: 学習済みモデルをアップしたくない場合はコメントアウトを外します)
 # models/

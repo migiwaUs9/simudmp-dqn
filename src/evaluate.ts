@@ -9,7 +9,7 @@ import * as fs from 'fs';
 
 initializeCards();
 
-async function main() {
+export async function evaluateMain(episodesOverride?: number, silent = false) {
   const deckText = fs.readFileSync('data/test-decks/gail-vesper.txt', 'utf-8');
   const deckIds = deckListToCardIds(parseDeckList(deckText));
 
@@ -28,10 +28,10 @@ async function main() {
   // 評価時は探索(epsilon)をゼロにする
   agent.epsilon = 0;
 
-  const episodes = 1000;
+  const episodes = episodesOverride || 1000;
   const results: SolitaireResult[] = [];
 
-  console.log(`\n=== 緑単ゲイルヴェスパー DQN 評価テスト (${episodes}回) ===\n`);
+  if (!silent) console.log(`\n=== 緑単ゲイルヴェスパー DQN 評価テスト (${episodes}回) ===\n`);
 
   for (let e = 1; e <= episodes; e++) {
     let state = env.reset(e + 10000); // 訓練時と違うシード
@@ -65,7 +65,13 @@ async function main() {
   }
   console.log();
 
-  printSolitaireStats(results, '緑単ゲイルヴェスパー DQN (Epsilon=0.0) 分析');
+  if (!silent) printSolitaireStats(results, '緑単ゲイルヴェスパー DQN (Epsilon=0.0) 分析');
+  
+  const achieved = results.filter(r => r.emrakulCount >= 1);
+  const avgTurn = achieved.length > 0 ? achieved.reduce((s, r) => s + r.comboTurn, 0) / achieved.length : 999;
+  return { avgTurn, successRate: achieved.length / episodes };
 }
 
-main().catch(console.error);
+if (require.main === module) {
+  evaluateMain(1000, false).catch(console.error);
+}
